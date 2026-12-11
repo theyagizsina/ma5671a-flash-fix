@@ -1,0 +1,15 @@
+--- a/opt/lantiq/bin/vlanexec.sh
++++ b/opt/lantiq/bin/vlanexec.sh
+@@ -59,7 +59,11 @@
+ }
+ 
+ resetreboottry() {
+-	fw_setenv reboottry 0
++	# patched 2026-12-11: write flash only once per run, not every loop (flash wear / I/O errors)
++	if [ "$reboottryresetdone" != "1" ]; then
++		fw_setenv reboottry 0
++		reboottryresetdone=1
++	fi
+ }
+ 
+ rebootwait() {

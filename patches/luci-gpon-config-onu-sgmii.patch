@@ -1,0 +1,27 @@
+--- a/usr/lib/lua/luci/model/cbi/lantiq/gpon-config-onu.lua
++++ b/usr/lib/lua/luci/model/cbi/lantiq/gpon-config-onu.lua
+@@ -146,6 +146,14 @@
+ buttonb.inputtitle = translate("Switch")
+ buttonb.inputstyle = "apply"
+ 
++-- HOST LINK SPEED (added 2026-12-11)
++v = s:option(ListValue, "sgmii_mode", translate("Host Link Speed (SGMII)"), translate("Speed of the link to the router/switch. Written to U-Boot env only when changed. Effective after reboot."))
++v:value("", translate("Auto"))
++v:value("4", translate("1G (SerDes, no autoneg)"))
++v:value("5", translate("2.5G (autodetect)"))
++v:value("2", translate("2.5G (SGMII, no autoneg)"))
++v.rmempty = true
++
+ -- AUTOMATED RECOVERY SETTINGS
+ s = m:section(NamedSection, "onu", "onu", translate("Automated Recovery Settings"))
+ 
+@@ -209,7 +217,8 @@
+ 		"/opt/lantiq/bin/config_onu.sh switchasc",
+ 		"/etc/init.d/iop.sh restart",
+ 		"/etc/init.d/monitomcid restart",
+-		"/etc/init.d/monitoptic restart"
++		"/etc/init.d/monitoptic restart",
++		"m=$(/sbin/uci -q get gpon.onu.sgmii_mode); c=$(/usr/sbin/fw_printenv -n sgmii_mode 2>/dev/null); [ \"$m\" = \"$c\" ] || /usr/sbin/fw_setenv sgmii_mode $m"
+ 	}
+ 
+ 	for _, cmd in ipairs(cmds) do
